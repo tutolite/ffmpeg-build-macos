@@ -1,0 +1,9 @@
+# build workspace (scripts/clean.sh recreates the directories)
+build/
+install/
+log/
+dist/
+sources/
+
+# macOS
+.DS_Store

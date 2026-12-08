@@ -1,0 +1,83 @@
+name: build
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: macOS ${{ matrix.arch }}
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # Apple Silicon
+          - runner: macos-14
+            arch: arm64
+          # Intel - still the runner that actually is x86_64 based
+          - runner: macos-13
+            arch: x86_64
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Cache downloaded sources
+        uses: actions/cache@v4
+        with:
+          path: sources
+          key: sources-${{ matrix.arch }}-${{ hashFiles('scripts/versions.sh') }}
+          restore-keys: sources-${{ matrix.arch }}-
+
+      - name: Build
+        run: ./build.sh --package
+
+      - name: Show package and checksum
+        run: |
+          ls -lh dist/
+          cat dist/*.sha256
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ffmpeg-macos-${{ matrix.arch }}
+          path: |
+            dist/*.tar.xz
+            dist/*.sha256
+          if-no-files-found: error
+          retention-days: 14
+
+  release:
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+
+      - name: Create release and upload archives
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          ls -l dist
+          gh release view "${TAG}" >/dev/null 2>&1 \
+            || gh release create "${TAG}" \
+                 --title "FFmpeg ${TAG#v} for macOS" \
+                 --generate-notes
+          gh release upload "${TAG}" dist/*.tar.xz dist/*.sha256 --clobber
+          gh release view "${TAG}" --json assets --jq '.assets[].name'
