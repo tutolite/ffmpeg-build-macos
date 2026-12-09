@@ -20,8 +20,8 @@ Pick the archive for your CPU from the
 
 | Target | Runner | File |
 | --- | --- | --- |
-| Apple Silicon (M1/M2/M3/M4) | `macos-14` | `ffmpeg-<version>-macos-arm64.tar.xz` |
-| Intel (x86_64) | `macos-13` | `ffmpeg-<version>-macos-x86_64.tar.xz` |
+| Apple Silicon (M1/M2/M3/M4) | `macos-15` | `ffmpeg-<version>-macos-arm64.tar.xz` |
+| Intel (x86_64) | `macos-15-intel` | `ffmpeg-<version>-macos-x86_64.tar.xz` |
 
 ```sh
 # adjust the version and architecture to the release you are downloading

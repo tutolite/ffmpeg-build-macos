@@ -23,10 +23,11 @@ jobs:
       matrix:
         include:
           # Apple Silicon
-          - runner: macos-14
+          - runner: macos-15
             arch: arm64
-          # Intel - still the runner that actually is x86_64 based
-          - runner: macos-13
+          # Intel - macos-15-intel is the last generation of hosted x86_64
+          # macOS runners, x86_64 support ends with the macOS 15 image.
+          - runner: macos-15-intel
             arch: x86_64
     steps:
       - uses: actions/checkout@v4
