@@ -6,12 +6,11 @@ source "${PROJECT_ROOT}/scripts/versions.sh"
 
 begin_step x265 "${X265_VERSION}"
 
-# x265 3.6 is pinned on purpose: since 4.0 the release bumps X265_BUILD to 215
-# (>= 210), which makes FFmpeg's libx265 wrapper switch to the multi-layer
-# output API. x265 4.x does not implement it - x265_encoder_encode still takes a
-# single x265_picture* - so FFmpeg writes the layer pointer array into the
-# picture struct and crashes while dereferencing the result. 3.6 reports
-# X265_BUILD 209 and uses the single picture path FFmpeg expects.
+# The version comes from scripts/versions.sh and needs no special handling.
+# Note that x265 has broken the FFmpeg wrapper before (the multi-layer output
+# API around X265_BUILD 210), which is invisible at link time and only shows up
+# on the first encoded frame - scripts/verify-static.sh encodes a one second
+# HEVC clip, so an ABI mismatch fails the build instead of reaching a release.
 require_cmd cmake nasm
 download "${URL_X265}" "x265_${X265_VERSION}.tar.gz"
 unpack "x265_${X265_VERSION}.tar.gz"

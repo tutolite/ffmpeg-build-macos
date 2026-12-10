@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
 # libass - SRT/SSA/ASS subtitle rendering used by the subtitles and ass
-# filters. Built without fontconfig and HarfBuzz so that no extra runtime
-# dependency (and no system font database) is required.
+# filters. Built without fontconfig, so no system font database has to exist at
+# runtime. HarfBuzz is picked up from the static prefix through pkg-config and
+# ends up in the Requires line of libass.pc; that is also how it reaches the
+# ffmpeg link line, since FFmpeg has no configure flag for it.
 set -euo pipefail
 source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/functions.sh"
 source "${PROJECT_ROOT}/scripts/versions.sh"
